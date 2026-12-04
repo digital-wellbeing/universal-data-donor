@@ -78,17 +78,20 @@ export const sealDonation = async (donationPackage, publicKeyB64) => {
  * @param {boolean} [options.encryptInBrowser]
  * @param {string} [options.submitUrl] required when encryptInBrowser is set
  * @param {typeof fetch} [options.fetchImpl]
+ * @param {string} [options.studyId] set for study links only; the server checks the donation
+ *   against that study
  * @returns {Promise<string>}
  */
 export const buildSubmissionBody = async ({
-  platformId, donationPackage, encryptInBrowser = false, submitUrl, fetchImpl,
+  platformId, donationPackage, encryptInBrowser = false, submitUrl, fetchImpl, studyId,
 }) => {
-  if (!encryptInBrowser) return JSON.stringify({ platform: platformId, donation: donationPackage });
+  const head = studyId ? { platform: platformId, studyId } : { platform: platformId };
+  if (!encryptInBrowser) return JSON.stringify({ ...head, donation: donationPackage });
 
   const publicKey = await fetchPublicKey(submitUrl, fetchImpl);
   const payload = await sealDonation(donationPackage, publicKey);
   return JSON.stringify({
-    platform: platformId,
+    ...head,
     encrypted: {
       v: 1,
       submissionId: donationPackage.submissionId,

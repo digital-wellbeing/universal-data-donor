@@ -5,6 +5,8 @@ Receives donation packages POSTed by the frontend at /datadonation/submit,
 gates them behind a server-verified Cloudflare Turnstile challenge + per-IP rate
 limiting + a payload-size cap + a free-disk guard + strict payload validation
 (see validation.py), and stores accepted donations in a SQLite database.
+A donation that names a study (`studyId`) must also satisfy that study's limits
+(see studies.py) and is only accepted when DONATION_PUBLIC_KEY is set.
 
 Config via environment (all optional; safe test defaults for local dev):
   DONATION_DB       Path to the SQLite file (default ./donations.sqlite)
@@ -71,6 +73,7 @@ from flask import Flask, request, jsonify
 
 from donation_crypto import encrypt_payload
 from storage import DuplicateSubmission, SqliteStore, StorageError, mysql_store_from_env
+from studies import OutsideWindow, find_study, validate_study_donation
 from validation import PayloadError, validate_donation, validate_envelope
 
 DONATION_DB = os.environ.get("DONATION_DB", os.path.join(os.path.dirname(__file__), "donations.sqlite"))
@@ -131,10 +134,13 @@ def init_db():
                 user_agent     TEXT,
                 total_tables   INTEGER,
                 total_rows     INTEGER,
-                payload        TEXT NOT NULL
+                payload        TEXT NOT NULL,
+                study_id       TEXT
             )
             """
         )
+        if "study_id" not in {row[1] for row in c.execute("PRAGMA table_info(donations)")}:
+            c.execute("ALTER TABLE donations ADD COLUMN study_id TEXT")
         c.execute(
             """
             CREATE TABLE IF NOT EXISTS rate_events (
@@ -313,7 +319,25 @@ def _handle_body(ip_hash_value):
     platform = str(body.get("platform") or "").lower()
     if platform not in ALLOWED_PLATFORMS:
         return jsonify(ok=False, error="unknown_platform"), 400
-    received_at = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    now = datetime.datetime.now(datetime.timezone.utc)
+    received_at = now.isoformat()
+
+    # A study donation is held to the study's own limits, and is refused rather than treated
+    # as an ordinary one when anything about the study does not add up.
+    study = study_id = None
+    if "studyId" in body:
+        study = find_study(body["studyId"])
+        if study is None:
+            return jsonify(ok=False, error="unknown_study"), 400
+        study_id = body["studyId"]
+        if platform not in study["platforms"]:
+            return jsonify(ok=False, error="platform_not_offered"), 400
+        if not DONATION_PUBLIC_KEY:
+            app.logger.error("Refusing a %s study donation: DONATION_PUBLIC_KEY is not set", study_id)
+            return jsonify(ok=False, error="study_unavailable"), 503
+        if "encrypted" in body and not study["browser_encryption"]:
+            app.logger.warning("Rejected a browser-encrypted %s study donation: it cannot be checked", study_id)
+            return jsonify(ok=False, error="invalid_payload"), 400
 
     if "encrypted" in body:
         # Browser-side encrypted donation: the server cannot see inside it. It stores
@@ -335,7 +359,13 @@ def _handle_body(ip_hash_value):
         # counted here, not taken from the client.
         donation = body.get("donation")
         try:
-            total_tables, total_rows = validate_donation(donation, platform)
+            if study is None:
+                total_tables, total_rows = validate_donation(donation, platform)
+            else:
+                total_tables, total_rows = validate_study_donation(donation, platform, study_id, study, now.date())
+        except OutsideWindow as exc:
+            app.logger.warning("Rejected a %s donation: %s", platform, exc)
+            return jsonify(ok=False, error="outside_window"), 400
         except PayloadError as exc:
             # Log why (no payload content), tell the caller only that it was invalid.
             app.logger.warning("Rejected a %s donation: %s", platform, exc)
@@ -354,6 +384,7 @@ def _handle_body(ip_hash_value):
             total_tables=total_tables,
             total_rows=total_rows,
             payload=stored_payload,
+            study_id=study_id,
         )
     except DuplicateSubmission:
         return jsonify(ok=False, error="duplicate_submission"), 409

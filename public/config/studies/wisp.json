@@ -1,0 +1,262 @@
+{
+  "studyId": "wisp",
+  "name": "WISP",
+  "profile": "sleep-only",
+  "window": {
+    "months": 1
+  },
+  "selector": {
+    "title": "Word pair memory study: sleep-data donation",
+    "intro": "Choose where your sleep was recorded. Only your sleep records from the month before today are taken.",
+    "descriptions": {
+      "applehealth": "Sleep records from the iPhone Health app",
+      "garmin": "Sleep records from Garmin Connect",
+      "samsunghealth": "Sleep records from Samsung Health",
+      "fitbit": "Sleep records from Google Health or Fitbit, via Google Takeout"
+    }
+  },
+  "general": {
+    "encryptInBrowser": false
+  },
+  "page": {
+    "consent": {
+      "title": "Word pair memory study: donating your sleep data (optional)",
+      "ethics": "Ethical approval: this study is awaiting review by the University of Surrey's ethics committee. Its approval reference will be shown here once approval is granted. University of Surrey reference: [TO BE COMPLETED: ethics reference].",
+      "intro": "This page is for the optional sleep-data donation in the study \"Within-person Improved Sleep-dependent Paired-associates (WISP)\", shown to you as the Word pair memory study. You can take part in the study without donating, and you do not need to buy or borrow a device. If you donate, you receive 2 extra SONA credits.",
+      "process": "First download your data with your service's own tool, then open the file on this page. The file you download contains much more than sleep. This page reads it in your own browser and picks out only your sleep records; your activity, exercise, location and account details are not taken. It only takes records from the month before the day you donate, and nothing older. You can look at every row and delete any before you decide whether to donate. Your records are sent only if you click \"Yes, donate\".",
+      "sections": [
+        {
+          "title": "Who is running this study",
+          "paragraphs": [
+            "This study is the responsibility of Dr Tamas Foldes (Research Fellow, Principal Investigator) at the University of Surrey and also involves collaborators at [TO BE COMPLETED: collaborating institutions]. The University of Surrey is the data controller, which means it is responsible for your data.",
+            "Contact: Dr Tamas Foldes, Surrey Sleep Research Centre, Clinical Research Building, Egerton Road, Guildford, Surrey, GU2 7XP. Email t.foldes@surrey.ac.uk, phone +44 1483 686482."
+          ]
+        },
+        {
+          "title": "What we store",
+          "paragraphs": [
+            "Sleep records are information about your health, so they are \"special category data\". When you click \"Yes, donate\", we store:"
+          ],
+          "items": [
+            "the sleep records shown on the review page, without any rows you delete: for each night or nap, its start and end, the time asleep and awake, and the sleep stages, scores and other measures that are part of your service's sleep record;",
+            "your submission ID (a random 16-digit number shown after you donate), the date and time of your donation, that it belongs to this study, which service the records came from, the dates they cover and how many rows you kept or removed;",
+            "two technical details that your browser sends to every website: a scrambled code made from your IP address (the address itself is not stored), and your browser's identification string (its name, version and operating system). These are used only to block repeated or automated submissions."
+          ]
+        },
+        {
+          "title": "Linking your donation and your credits",
+          "paragraphs": [
+            "This page does not ask for your name, email address or Samply ID. After you donate you see a random submission ID. Enter it on the WISP study page so that we can link the donation to your study ID and give you the extra credits.",
+            "Please donate within 3 days of your final session. If you use Garmin, request your file as soon as you finish that session: Garmin emails a download link, usually within 48 hours, but it can take up to 30 days."
+          ]
+        },
+        {
+          "title": "Storage, access and retention",
+          "paragraphs": [
+            "What you donate is encrypted when it reaches the University server (iemabot.surrey.ac.uk), and only the research team can read it. Research data are exported to University of Surrey research storage (a dedicated file storage folder called WISP).",
+            "Before your donation is sent, Cloudflare, a security service, checks that you are a person and not an automated program. Cloudflare receives your IP address for this check.",
+            "When your data are deleted from the study server: [TO BE COMPLETED: deletion from the study server].",
+            "How long research data and consent records are kept: [TO BE COMPLETED: retention period]."
+          ]
+        },
+        {
+          "title": "How your data is used and shared",
+          "paragraphs": [
+            "Your sleep records are used for this research, for example to compare your sleep diary with your recorded sleep. Results are reported in reports, publications and presentations.",
+            "Only if you gave the optional permission in the study's consent form, anonymised study data, which can include summaries of your sleep, are shared openly through Zenodo, an open research repository run by CERN in Switzerland, so that they can be used in future research. The raw sleep records you donate are never shared. Data are only added to Zenodo after the withdrawal deadline (4 weeks after your final session), because published data cannot be removed."
+          ],
+          "links": [
+            {
+              "label": "Zenodo",
+              "href": "https://zenodo.org"
+            }
+          ]
+        },
+        {
+          "title": "Your rights and how to withdraw",
+          "paragraphs": [
+            "Taking part is voluntary. You can stop at any point before you click \"Yes, donate\", and your records will not be sent.",
+            "You can ask for your data, including donated sleep records, to be withdrawn up to 4 weeks after your final session. After this point, data will have been anonymised and can no longer be removed. To ask, contact t.foldes@surrey.ac.uk and quote your Samply ID (in the Samply Research app under \"More\", then \"Settings\"; please do this before you delete your Samply account). If you have your submission ID, quote it too.",
+            "The University of Surrey processes personal data for research in the public interest, and special category data on an additional condition necessary for research purposes. If you have concerns about how we have handled your personal data, contact the Data Protection Officer (dataprotection@surrey.ac.uk). To make a formal complaint to someone independent of the research team, contact Assurance, Research Innovation and Impact, University of Surrey, Senate House, Guildford, Surrey, GU2 7XH (ethics@surrey.ac.uk)."
+          ],
+          "links": [
+            {
+              "label": "University of Surrey data protection",
+              "href": "https://www.surrey.ac.uk/information-management/data-protection"
+            },
+            {
+              "label": "Email the research team: t.foldes@surrey.ac.uk",
+              "href": "mailto:t.foldes@surrey.ac.uk"
+            }
+          ]
+        }
+      ],
+      "donationAgreement": "By clicking the button \"Yes, donate\":",
+      "agreementPoints": [
+        "I agree to donate sleep records about me from Google Health, Apple Health, Garmin Connect or Samsung Health from the month before the date I donate, using the data donation page as described in the information sheet.",
+        "I consent to the processing of my special category data (information about my physical and mental health, including sleep, mood, alcohol, medication and drug use) for the purposes stated in the information sheet.",
+        "I understand that I can ask for my data to be withdrawn up to 4 weeks after my final session, and not after that."
+      ],
+      "agreementCheckbox": "I have read and agree with the above terms. Donating is optional.",
+      "agreeButton": "I Agree"
+    },
+    "upload": {
+      "title": "Choose your downloaded file",
+      "uploadButton": "Choose file",
+      "selectedFile": "Selected file: ",
+      "processing": "Reading your file... Large exports can take a few moments.",
+      "noDataFound": "No sleep records found",
+      "incorrectFile": "No sleep records from the month before today could be read from this file.",
+      "possibleIssues": "This could mean:",
+      "unparseableSheets": "What happened:",
+      "checkFile": "Please check that you chose the right file, or contact the researchers.",
+      "tryAgainButton": "Try Again",
+      "note": "Note: Your file is read on your own device and nothing from it is sent yet. Large files may take a while.",
+      "processingButton": "Processing...",
+      "proceedButton": "Proceed"
+    },
+    "filter": {
+      "loading": "Loading...",
+      "loadingData": "Loading data...",
+      "dataOverview": "Your sleep records",
+      "intro": "These are the sleep records taken from your file. Check every row. Select any rows you do not want to donate and delete them. Your records are sent only if you click \"Yes, donate\".",
+      "studyWindowNotice": "Only sleep records that started on or after {from} are included: the month before today. Nothing older is taken from your file.",
+      "deleteSelectedRows": "Delete selected rows",
+      "donationPrompt": "Do you want to donate the sleep records above?",
+      "donateButton": "Yes, donate",
+      "declineButton": "No",
+      "note": "Note: Sending your donation may take a few seconds."
+    },
+    "thankyou": {
+      "title": "Thank you",
+      "successMessage": "Your sleep records have been donated.",
+      "submissionId": "Your submission ID:",
+      "saveId": "Copy this ID and enter it on the WISP study page now, so that we can link your donation to your study ID and give you the extra credits. To ask for your data to be withdrawn, email t.foldes@surrey.ac.uk up to 4 weeks after your final session and quote your Samply ID.",
+      "deleteFile": "Please now delete the file you downloaded, including any copies (Downloads folder, email, cloud drive, trash). A copy of what you donated has also been saved to this device, usually in your Downloads folder; delete it too if you do not want to keep it.",
+      "declineMessage": "No sleep records have been sent. Donating is optional, and not donating does not affect your study or the credits for it."
+    }
+  },
+  "platforms": {
+    "applehealth": {
+      "tables": {
+        "Sleep": ["Date", "Sleep Start", "Sleep End", "Total Asleep", "Asleep (min)", "In Bed (min)", "Core (min)", "Deep (min)", "REM (min)", "Awake (min)", "Unstaged Asleep (min)"]
+      },
+      "page": {
+        "consent": {
+          "dataScope": {
+            "title": "What is taken from your file",
+            "services": [
+              {
+                "name": "Apple Health",
+                "read": "sleep records only: start and end, time in bed, asleep and awake, and Core, Deep and REM stages.",
+                "notRead": "steps and activity, workouts and routes, heart rate and other measurements, date of birth, sex and other profile details, clinical records, and device and app names."
+              }
+            ]
+          }
+        },
+        "upload": {
+          "intro": "Download your data from Apple Health: on your iPhone open the Health app, tap your profile picture (top right), scroll down and tap \"Export All Health Data\", then \"Export\". Preparing the export can take a few minutes. When the share sheet appears, choose \"Save to Files\" (or AirDrop it to your computer). Choose the export.zip here without unpacking it. If your computer unpacked it automatically, you can choose the export.xml file from the apple_health_export folder instead.",
+          "issuePoints": [
+            "The file is not an Apple Health export (export.zip or export.xml)",
+            "You chose export_cda.xml instead of export.xml",
+            "The export was interrupted or the file is incomplete",
+            "The Health app has no sleep records from the month before today"
+          ]
+        }
+      }
+    },
+    "garmin": {
+      "tables": {
+        "Sleep": ["Date", "Sleep Start (GMT)", "Sleep End (GMT)", "Total Sleep", "Deep (min)", "Light (min)", "REM (min)", "Awake (min)", "Awakenings", "Restless Moments", "Avg Respiration (brpm)", "Sleep Score"]
+      },
+      "page": {
+        "consent": {
+          "dataScope": {
+            "title": "What is taken from your file",
+            "services": [
+              {
+                "name": "Garmin Connect",
+                "read": "nightly sleep records only: start and end, time in Deep, Light and REM sleep and awake, awakenings, restless moments, breathing rate during sleep and sleep score.",
+                "notRead": "daily wellness summaries, activities and their locations, VO2max, devices, profile and account files."
+              }
+            ]
+          }
+        },
+        "upload": {
+          "intro": "Request your data from Garmin: sign in at garmin.com, open Account Settings, Data Management, Export Your Data (garmin.com/account/datamanagement/exportdata) and click \"Request Data Export\". Garmin emails a download link, usually within 48 hours, but it can take up to 30 days, so request it as soon as you finish your final session. Choose the downloaded .zip file here without unpacking it.",
+          "issuePoints": [
+            "The file is not a Garmin data export",
+            "The export was unpacked and re-zipped, changing its folder structure",
+            "The file is corrupted or incomplete",
+            "Garmin has no sleep records from the month before today"
+          ]
+        },
+        "filter": {
+          "intro": "These are the sleep records taken from your file. Times are shown in GMT, as Garmin records them. Check every row. Select any rows you do not want to donate and delete them. Your records are sent only if you click \"Yes, donate\"."
+        }
+      }
+    },
+    "samsunghealth": {
+      "tables": {
+        "Sleep": ["Date", "Sleep Start", "Sleep End", "Total Asleep", "Asleep (min)", "Recorded (min)", "Light (min)", "Deep (min)", "REM (min)", "Awake (min)", "Efficiency (%)", "Sleep Score"]
+      },
+      "page": {
+        "consent": {
+          "dataScope": {
+            "title": "What is taken from your file",
+            "services": [
+              {
+                "name": "Samsung Health",
+                "read": "sleep records only: start and end, time asleep, recorded and in each sleep stage, efficiency and sleep score.",
+                "notRead": "steps, exercise, heart rate, stress and every other measurement, your account name and device identifiers."
+              }
+            ]
+          }
+        },
+        "upload": {
+          "intro": "Download your data from Samsung Health: open the Samsung Health app, tap the menu (three lines or dots), Settings, \"Download personal data\", Download, and confirm with your Samsung account. The app saves a folder on your phone. Then open the My Files app, Internal storage, Download, Samsung Health, press and hold the folder that starts with \"samsunghealth_\", and choose \"Compress\" (or \"Zip\") to create a .zip file. Choose that .zip file here.",
+          "issuePoints": [
+            "The file is not a zipped Samsung Health \"Download personal data\" folder",
+            "Only part of the folder was compressed (the .csv files must be included)",
+            "The file is corrupted or incomplete",
+            "Samsung Health has no sleep records from the month before today"
+          ]
+        }
+      }
+    },
+    "fitbit": {
+      "general": {
+        "multipleFiles": true
+      },
+      "tables": {
+        "Sleep": ["Date", "Sleep Start", "Sleep End", "Main Sleep", "Type", "Total Asleep", "Asleep (min)", "Awake (min)", "In Bed (min)", "Deep (min)", "Light (min)", "REM (min)", "Wake (min)", "Restless (min)", "Efficiency (%)", "Sleep Score"]
+      },
+      "page": {
+        "consent": {
+          "dataScope": {
+            "title": "What is taken from your file",
+            "services": [
+              {
+                "name": "Google Health (including Fitbit)",
+                "read": "sleep records only: start and end, time asleep, awake and in bed, sleep stages, efficiency, sleep score and whether it was the main sleep.",
+                "notRead": "steps, heart rate, exercise, location, profile and account details, devices, which app or device recorded the sleep, and anything from other Google services."
+              }
+            ]
+          }
+        },
+        "upload": {
+          "intro": "Download your data with Google Takeout: go to takeout.google.com, click \"Deselect all\", select only \"Google Health\" (it may still be listed as \"Fitbit\"), and create the export as a .zip file. Google emails you a download link. Choose the downloaded .zip file here without unpacking it. If Google split the export into several .zip files, choose all of them.",
+          "uploadButton": "Choose files",
+          "selectedFile": "Selected:",
+          "folderButton": "Select a folder",
+          "issuePoints": [
+            "The file is not a Google Takeout export that includes Google Health or Fitbit",
+            "The export was split into several .zip files and the part with the sleep data is missing",
+            "The export was unpacked and re-zipped, changing its folder structure",
+            "There are no sleep records from the month before today"
+          ]
+        }
+      }
+    }
+  }
+}

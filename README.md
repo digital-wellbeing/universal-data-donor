@@ -45,6 +45,47 @@ https://digital-wellbeing.github.io/universal-data-donor/?platform=googletakeout
   control characters and cut to 120 characters.
 - Code: `src/utils/studyInfo.js`.
 
+### Study configurations (`?studyId=`)
+
+`?study=` above is only a label. `?studyId=` is different: it selects a study's own
+configuration, which narrows what a platform extracts and replaces its wording.
+
+```
+https://iemabot.surrey.ac.uk/datadonation/?studyId=wisp                          # picker, study's platforms only
+https://iemabot.surrey.ac.uk/datadonation/?studyId=wisp&platform=applehealth
+https://iemabot.surrey.ac.uk/datadonation/?studyId=wisp&platform=garmin
+https://iemabot.surrey.ac.uk/datadonation/?studyId=wisp&platform=samsunghealth
+https://iemabot.surrey.ac.uk/datadonation/?studyId=wisp&platform=fitbit          # Google Health / Fitbit via Takeout
+```
+
+- **Fail closed.** A malformed or unknown identifier, a misspelt parameter name
+  (`studyid`, `study_id`), a repeated parameter, a platform the study does not offer,
+  or a study file that does not load or validate shows an error page. The app never
+  falls back to the platform picker or to a platform's full extraction.
+  The one exception is Prolific's own `STUDY_ID`, ignored when `PROLIFIC_PID` is beside it.
+- The study parameters are put back in the address bar after each page change, so
+  reload and "Back to start" stay in the study.
+- A study file (`public/config/studies/<id>.json`) names a **profile** defined in
+  `src/study/studyConfig.js`, which fixes the parser per platform. The file cannot
+  choose a parser or add tables beyond the profile's.
+- Profile `sleep-only`: only the `Sleep` table, built by `src/parsers/sleep/`. Those
+  parsers open only the sleep files of an export and emit no device, app or source
+  names.
+- **Date window** (`window.months`, fixed by the file; the participant cannot widen
+  it). With S the donor's local date, both when the file is read and again when
+  "Yes, donate" is clicked: a record is kept if the local date on which it *started*
+  is on or after S minus that many calendar months (day clamped, so 31 March minus
+  one month is 28 or 29 February). A night that started earlier is dropped whole.
+  "Local" is the offset stored with the record, or the browser's time zone where the
+  export has none (Garmin). Records without a readable start, or dated after S + 1,
+  are dropped.
+- The study guard (`src/study/enforceStudy.js`) re-applies tables, columns and window
+  to whatever a parser returns, and the server checks them again (`server/studies.py`,
+  see `server/README.md`, which also covers exporting one study's donations).
+- To add a study: add `public/config/studies/<id>.json`, add the same limits to
+  `server/studies.py`, and run both test suites. A new kind of restriction needs a new
+  profile and its parsers.
+
 ## Features
 
 ### Multi-Platform Support

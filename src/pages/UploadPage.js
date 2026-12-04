@@ -8,6 +8,7 @@ import { getParser } from '../utils/parserFactory';
 import { getValidator } from '../utils/validatorFactory';
 import { useConfig } from '../ConfigContext';
 import { filesFromDataTransfer, filterByExtension, mergeFiles } from '../utils/collectFiles';
+import { enforceStudy } from '../study/enforceStudy';
 
 const formatSize = (bytes) => {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -85,12 +86,16 @@ const UploadPage = ({ setParsedData }) => {
           const pct = Math.min(100, Math.floor(fraction * 100));
           setProgress((prev) => (prev === pct ? prev : pct));
         }, config.general.parserOptions);
-        const parsed = parseResult.data;
+        // A study limits tables, columns and dates; the guard throws on any other table.
+        const parsed = config.study
+          ? Object.fromEntries(Object.entries(enforceStudy(parseResult.data, config.study).data)
+            .filter(([, rows]) => rows.length > 0))
+          : parseResult.data;
         const parsingErrors = parseResult.parsingErrors;
         
         // Dynamically load the validator based on config
         const validator = await getValidator(config.general.validator);
-        const validationResult = await validator(parseResult);
+        const validationResult = await validator({ ...parseResult, data: parsed });
 
         if (!validationResult.valid) {
           // Cache the parsed data but show warning instead of proceeding
@@ -121,7 +126,9 @@ const UploadPage = ({ setParsedData }) => {
           }
           
           processedData[cleanSheetName] = processedSheetData;
-          initialSelection[cleanSheetName] = processedSheetData.map(row => row.id);
+          // The table shows nothing ticked on arrival. A study starts that way too, so that
+          // "Delete selected rows" only appears for rows the participant has ticked.
+          initialSelection[cleanSheetName] = config.study ? [] : processedSheetData.map(row => row.id);
         }
         
         // Set the parsed data with initial selection and parsing errors

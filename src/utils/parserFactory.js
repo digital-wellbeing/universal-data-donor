@@ -10,6 +10,11 @@ const parserImporters = {
   samsungHealthParser: () => import('../parsers/samsungHealthParser.js'),
   instagramParser: () => import('../parsers/instagramParser.js'),
   googleTakeoutParser: () => import('../parsers/googleTakeoutParser.js'),
+  // Sleep-only readers, selected by study configurations (src/study/studyConfig.js).
+  appleHealthSleepParser: () => import('../parsers/sleep/appleHealthSleepParser.js'),
+  garminSleepParser: () => import('../parsers/sleep/garminSleepParser.js'),
+  samsungSleepParser: () => import('../parsers/sleep/samsungSleepParser.js'),
+  fitbitSleepParser: () => import('../parsers/sleep/fitbitSleepParser.js'),
 };
 
 export const getParser = async (parserName) => {

@@ -37,7 +37,7 @@ import JSZip from 'jszip';
 
 const UDS_RE = /(?:^|\/)DI-Connect-Aggregator\/UDSFile_[^/]*\.json$/i;
 const VO2MAX_RE = /(?:^|\/)DI-Connect-Metrics\/MetricsMaxMetData_[^/]*\.json$/i;
-const SLEEP_RE = /(?:^|\/)DI-Connect-Wellness\/[^/]*sleepData\.json$/i;
+export const SLEEP_RE = /(?:^|\/)DI-Connect-Wellness\/[^/]*sleepData\.json$/i;
 const ACTIVITIES_RE = /(?:^|\/)DI-Connect-Fitness\/[^/]*summarizedActivities[^/]*\.json$/i;
 const DEVICES_RE = /(?:^|\/)devicesandcontent\.json$/i;
 
@@ -192,7 +192,7 @@ const formatEpochAsUTC = (epochMs, suffix = '') => {
  * @param {string} value
  * @returns {number} epoch ms, or NaN
  */
-const parseGmtTimestamp = (value) => {
+export const parseGmtTimestamp = (value) => {
   if (typeof value !== 'string' || value.length === 0) return NaN;
   return Date.parse(value.endsWith('Z') ? value : `${value}Z`);
 };

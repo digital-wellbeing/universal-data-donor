@@ -66,8 +66,8 @@ const SAMPLED = {
   [`${T}VO2Max`]: 'vo2max',
 };
 
-const SLEEP_TYPE = 'HKCategoryTypeIdentifierSleepAnalysis';
-const SLEEP_STAGE = {
+export const SLEEP_TYPE = 'HKCategoryTypeIdentifierSleepAnalysis';
+export const SLEEP_STAGE = {
   HKCategoryValueSleepAnalysisInBed: 'inBed',
   HKCategoryValueSleepAnalysisAsleep: 'unspecified',
   HKCategoryValueSleepAnalysisAsleepUnspecified: 'unspecified',
@@ -123,6 +123,18 @@ export const parseAppleDate = (s) => {
   if (!Number.isFinite(ms)) return null;
   return { ms, offset, day: m[1] };
 };
+
+/**
+ * The ZIP entries that may be the health export, best first. The main file is translated on
+ * non-English phones (e.g. "экспорт.xml"), so any top-level .xml except the clinical
+ * export_cda.xml qualifies; "export.xml" wins when present, otherwise the largest.
+ */
+export const exportXmlCandidates = (entries) => entries
+  .filter((e) => /\.xml$/i.test(e.name)
+    && !/(?:^|\/)export_cda\.xml$/i.test(e.name)
+    && e.name.split('/').length <= 2)
+  .sort((a, b) => (/(?:^|\/)export\.xml$/i.test(b.name) - /(?:^|\/)export\.xml$/i.test(a.name))
+    || b.size - a.size);
 
 // Allow-list of source labels: [canonical label, pattern on sourceName].
 // Anything else becomes "Other source N", because the name may be personal.
@@ -378,15 +390,7 @@ export default async function parseAppleHealthFile(file, onProgress) {
   try {
     if (await isZip(file)) {
       const zip = await openZip(file);
-      // The main file is translated on non-English phones (e.g. "экспорт.xml"),
-      // so any top-level .xml except the clinical export_cda.xml qualifies;
-      // "export.xml" wins when present, otherwise the largest.
-      const candidates = zip.entries
-        .filter((e) => /\.xml$/i.test(e.name)
-          && !/(?:^|\/)export_cda\.xml$/i.test(e.name)
-          && e.name.split('/').length <= 2)
-        .sort((a, b) => (/(?:^|\/)export\.xml$/i.test(b.name) - /(?:^|\/)export\.xml$/i.test(a.name))
-          || b.size - a.size);
+      const candidates = exportXmlCandidates(zip.entries);
       if (candidates.length === 0) {
         parsingErrors.sheetsNotFound.push('export.xml');
         parsingErrors.tablesNotParsed.push({

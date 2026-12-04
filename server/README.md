@@ -19,8 +19,8 @@ limiting + a payload-size cap + shape validation.
 ```
 
 Responses: `200 {ok:true,id}` · `403 captcha_failed` · `429 rate_limited` ·
-`400 invalid_payload|invalid_json|unknown_platform` · `409 duplicate_submission` ·
-`503 server_busy|storage_low`.
+`400 invalid_payload|invalid_json|unknown_platform|unknown_study|platform_not_offered|outside_window` ·
+`409 duplicate_submission` · `503 server_busy|storage_low|storage_unavailable|study_unavailable`.
 
 The payload is validated strictly (`validation.py`): a known platform, a 16-digit
 `submissionId` that has not been used before, only known top-level keys, at most
@@ -39,6 +39,41 @@ allow-list and whose `totalRows` equals the sum of the counts. The counts are th
 client's own claim; the contents can only be checked after decryption. Set
 `ACCEPT_PLAINTEXT=0` to refuse plaintext donations (`400 encryption_required`).
 The health response includes `publicKey` for the browser to seal to.
+
+## Study donations
+
+A donation made through a study link (`?studyId=wisp`, see the root README) carries
+`studyId` both in the request body and inside `donation`. `studies.py` is the server's
+own list of studies, and such a donation is stored only if:
+
+- the study exists (`unknown_study`) and offers the platform (`platform_not_offered`);
+- `DONATION_PUBLIC_KEY` is set, so it is encrypted at rest (`study_unavailable`);
+- it is plaintext in the request, unless the study allows browser-side encryption (WISP
+  does not: the server could not check a sealed package). So `ACCEPT_PLAINTEXT=0`
+  would also stop WISP donations;
+- it has only the study's tables and columns, every cell has the expected form (dates,
+  numbers, durations; no free text), and the fields around the data are fixed too;
+- every record is inside the study's window, judged against the server's UTC date with
+  two days of slack for time zones (`outside_window`).
+
+Non-study requests are handled exactly as before. A server from before study links
+refuses study donations (`studyId` is an unknown key to it).
+
+The study id is stored in the `study_id` column. SQLite adds the column at start-up. An
+existing MySQL table needs it added once by an administrator (see `mysql_schema.sql`):
+`ALTER TABLE datadonation_donations ADD COLUMN study_id VARCHAR(32) NULL;`
+
+Exporting one study, without decrypting:
+
+```bash
+docker exec datadonation-api python export_donations.py --study wisp              # CSV index
+docker exec datadonation-api python export_donations.py --study wisp --payload <submission_id> > donation.enc
+python server/donation_crypto.py decrypt <private_key_file> donation.enc           # offline
+```
+
+A study must be added in two places: `public/config/studies/<id>.json` (what the browser
+collects and says) and `studies.py` (what the server accepts). `tests/test_studies.py`
+fails when they differ.
 
 `GET /datadonation/submit` is the health check and also the disk alert: it returns
 `503 storage_low` (so the container turns unhealthy) when free space drops below
@@ -112,6 +147,6 @@ sqlite3 /srv/datadonation-data/donations.sqlite \
 ## DB schema
 
 `donations(id, submission_id, platform, received_at, ip_hash, user_agent,
-total_tables, total_rows, payload)` — `payload` is the full donation JSON;
+total_tables, total_rows, payload, study_id)` — `payload` is the full donation JSON;
 `ip_hash` is a salted SHA-256 (no raw IPs stored). Plus `rate_events(ip_hash, ts)`
 for rate limiting.
