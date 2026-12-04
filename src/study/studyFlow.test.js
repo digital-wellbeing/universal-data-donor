@@ -189,3 +189,23 @@ test('a link without a study identifier behaves as before', async () => {
   expect(document.body.textContent).toContain('Some Study');
   expect(requested.some((url) => url.includes('/config/studies/'))).toBe(false);
 });
+
+// Last in the file: the app remembers the study label of its first visit.
+test('outside a study too, nothing is selected for deletion on arrival; only ticked rows go', async () => {
+  const { page } = require('../../public/config/platforms/garmin.json');
+  const remove = () => screen.queryByRole('button', { name: new RegExp(page.filter.deleteSelectedRows, 'i') });
+  open('?platform=garmin');
+  fireEvent.click(await screen.findByLabelText(page.consent.agreementCheckbox));
+  fireEvent.click(screen.getByRole('button', { name: page.consent.agreeButton }));
+  fireEvent.change(await screen.findByTestId('file-input'), { target: { files: await BUILDERS.garmin(fixtureDays(new Date())) } });
+  fireEvent.click(screen.getByTestId('proceed-button'));
+  await screen.findByText(page.filter.donationPrompt, {}, { timeout: 15000 });
+  expect(remove()).toBeNull();
+
+  const rows = screen.getAllByRole('checkbox', { name: /select row/i });
+  expect(rows.length).toBeGreaterThanOrEqual(2);
+  fireEvent.click(rows[0]);
+  fireEvent.click(remove());
+  expect(screen.getAllByRole('checkbox', { name: /select row/i })).toHaveLength(rows.length - 1);
+  expect(remove()).toBeNull();
+});
