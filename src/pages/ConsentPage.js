@@ -28,7 +28,8 @@ const ConsentPage = () => {
   // is awaiting review). Then update the "awaiting review" assertion in ConsentPage.test.js.
   // When the config states the ethics status itself, that statement is the only one shown:
   // the ?ethics= URL parameter is free text anyone can set, so it must not contradict it.
-  const urlInfo = getStudyInfo();
+  // A study configuration says which study this is: the free-text URL labels are not shown.
+  const urlInfo = config.study ? null : getStudyInfo();
   const shownInfo = consent.ethics && urlInfo ? { ...urlInfo, ethics: null } : urlInfo;
 
   return (

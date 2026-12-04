@@ -41,7 +41,7 @@ class SqliteStore:
         self._lock = lock
 
     def add(self, *, submission_id, platform, received_at, ip_hash, user_agent,
-            total_tables, total_rows, payload):
+            total_tables, total_rows, payload, study_id=None):
         try:
             with self._lock, self._connect() as c:
                 # A submission id is the participant's handle for withdrawal: never let a
@@ -52,11 +52,11 @@ class SqliteStore:
                     """
                     INSERT INTO donations
                         (submission_id, platform, received_at, ip_hash, user_agent,
-                         total_tables, total_rows, payload)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                         total_tables, total_rows, payload, study_id)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     (submission_id, platform, received_at, ip_hash, user_agent,
-                     total_tables, total_rows, payload),
+                     total_tables, total_rows, payload, study_id),
                 )
                 return cur.lastrowid
         except sqlite3.Error as exc:
@@ -111,7 +111,7 @@ class MysqlStore:
         return pymysql.connect(**self._params)
 
     def add(self, *, submission_id, platform, received_at, ip_hash, user_agent,
-            total_tables, total_rows, payload):
+            total_tables, total_rows, payload, study_id=None):
         if not payload.startswith(SEALED_PREFIX):
             # The donations of several studies share this server: only ciphertext may be stored.
             raise StorageError("refusing to store an unencrypted payload")
@@ -129,13 +129,20 @@ class MysqlStore:
             raise StorageError(f"cannot connect: {exc}") from exc
         try:
             with conn.cursor() as cur:
+                columns = ["submission_id", "platform", "received_at", "ip_hash", "user_agent",
+                           "total_tables", "total_rows", "payload_bytes", "chunk_count"]
+                values = [submission_id, platform, moment, ip_hash, user_agent, total_tables, total_rows,
+                          len(payload), len(chunks)]
+                # Named only for study donations, so a table without the column (see
+                # mysql_schema.sql) keeps taking ordinary ones; study ones fail, closed.
+                if study_id is not None:
+                    columns.append("study_id")
+                    values.append(study_id)
                 try:
                     cur.execute(
-                        f"INSERT INTO {DONATIONS_TABLE} (submission_id, platform, received_at, ip_hash, user_agent,"
-                        " total_tables, total_rows, payload_bytes, chunk_count)"
-                        " VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
-                        (submission_id, platform, moment, ip_hash, user_agent, total_tables, total_rows,
-                         len(payload), len(chunks)),
+                        f"INSERT INTO {DONATIONS_TABLE} ({', '.join(columns)})"
+                        f" VALUES ({', '.join(['%s'] * len(values))})",
+                        tuple(values),
                     )
                 except pymysql.err.IntegrityError as exc:
                     if exc.args and exc.args[0] == MYSQL_DUPLICATE_ERRNO:

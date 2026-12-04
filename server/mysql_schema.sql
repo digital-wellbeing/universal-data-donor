@@ -26,10 +26,17 @@ CREATE TABLE IF NOT EXISTS datadonation_donations (
   total_rows     INT UNSIGNED    NULL,
   payload_bytes  BIGINT UNSIGNED NOT NULL,   -- length of the stored ciphertext string
   chunk_count    INT UNSIGNED    NOT NULL,
+  study_id       VARCHAR(32)     NULL,       -- set for donations made through a study link
   PRIMARY KEY (id),
   UNIQUE KEY uq_datadonation_submission (submission_id),
   KEY idx_datadonation_platform_received (platform, received_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- A table created before study links existed needs the column adding, once, by an
+-- administrator (the API's account cannot). Until then study donations are refused with
+-- storage_unavailable; ordinary donations are unaffected.
+--
+--   ALTER TABLE datadonation_donations ADD COLUMN study_id VARCHAR(32) NULL;
 
 CREATE TABLE IF NOT EXISTS datadonation_payload_chunks (
   donation_id BIGINT UNSIGNED NOT NULL,
