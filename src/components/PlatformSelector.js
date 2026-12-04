@@ -9,7 +9,14 @@ const PLATFORM_GROUPS = [
   { id: 'social', label: 'Social media' },
 ];
 
-const PlatformSelector = ({ onSelectPlatform }) => {
+/**
+ * @param {Object} props
+ * @param {(id: string) => void} props.onSelectPlatform
+ * @param {string[]} [props.allowedPlatformIds] - a study's platforms; only these are offered
+ * @param {{title: string, intro?: string, descriptions?: Object<string, string>}} [props.heading]
+ *   a study's wording for the picker
+ */
+const PlatformSelector = ({ onSelectPlatform, allowedPlatformIds, heading }) => {
   const platforms = [
     {
       id: 'playstation',
@@ -104,7 +111,11 @@ const PlatformSelector = ({ onSelectPlatform }) => {
   // Only these platforms are shown on the homepage. The others remain fully
   // functional via a direct ?platform=<id> URL — add an id here to re-enable it.
   const ENABLED_PLATFORM_IDS = ['activitywatch', 'googlefit', 'googletakeout', 'garmin', 'applehealth', 'healthconnect', 'fitbit', 'samsunghealth', 'instagram'];
-  const visiblePlatforms = platforms.filter((p) => ENABLED_PLATFORM_IDS.includes(p.id));
+  const shownIds = allowedPlatformIds || ENABLED_PLATFORM_IDS;
+  const descriptions = (heading && heading.descriptions) || {};
+  // A study's picker never shows a platform's own description: it promises other data.
+  const visiblePlatforms = platforms.filter((p) => shownIds.includes(p.id))
+    .map((p) => (allowedPlatformIds ? { ...p, description: descriptions[p.id] || '' } : p));
 
   const handlePlatformClick = (platformId) => {
     // Update URL with platform parameter
@@ -120,7 +131,14 @@ const PlatformSelector = ({ onSelectPlatform }) => {
     <Box className="platform-selector-wrapper">
       <Container maxWidth={false} disableGutters className="container platform-selector-container">
         {/* The visible title and subtitle live in the site header; this keeps the page's own <h1> for screen readers. */}
-        <h1 className="sr-only">Select the platform you want to donate data from</h1>
+        {heading ? (
+          <div className="text-center my-4">
+            <h1 className="h3">{heading.title}</h1>
+            {heading.intro && <p>{heading.intro}</p>}
+          </div>
+        ) : (
+          <h1 className="sr-only">Select the platform you want to donate data from</h1>
+        )}
 
         <div className="platform-groups">
           {PLATFORM_GROUPS.map((group) => {

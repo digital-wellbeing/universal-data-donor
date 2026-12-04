@@ -9,6 +9,7 @@ import { startFilterTour, hasSeenFilterTour } from '../components/filterTour';
 import postWithProgress from '../utils/postWithProgress';
 import { buildSubmissionBody } from '../utils/encryptDonation';
 import { getStudyInfo } from '../utils/studyInfo';
+import { enforceStudy } from '../study/enforceStudy';
 
 // Keys that are internal bookkeeping and must never be shown as columns or
 // included in the donated data. `id`/`selected` are added by UploadPage; any
@@ -180,6 +181,8 @@ const FilterPage = ({ parsedData }) => {
     setExcludedApps([]);
   };
 
+  const study = config?.study || null; // set for study links only (see src/study)
+
   // Server-submission config (a missing site key => download-only, legacy behavior).
   const turnstileSitekey = config?.general?.turnstileSitekey || '';
   const platformId = config?.general?.platformId
@@ -211,6 +214,12 @@ const FilterPage = ({ parsedData }) => {
         return 'This donation was already received. Please contact the researchers if you think this is a mistake.';
       case 'encryption_required':
         return 'Donations must now be encrypted in your browser. Please reload this page and try again.';
+      case 'unknown_study':
+      case 'platform_not_offered':
+      case 'study_unavailable':
+        return 'The server is not accepting donations for this study at the moment. Nothing was stored. Please contact the researchers.';
+      case 'outside_window':
+        return 'Some records are outside the study’s date window. Check that the date on this device is correct, then start again from the study link.';
       case 'invalid_payload':
       case 'invalid_json':
       case 'unknown_platform':
@@ -224,8 +233,11 @@ const FilterPage = ({ parsedData }) => {
   const buildDonationPackage = () => {
     const donationData = {};
     const finalDeletedCounts = { ...deletedRowCounts };
+    // A study's window is "before the day you donate", so it is applied again now.
+    const guarded = study ? enforceStudy(filteredData, study) : null;
+    const donatable = guarded ? guarded.data : filteredData;
     for (const sheetName in data) {
-      const visible = filteredData[sheetName] || [];
+      const visible = donatable[sheetName] || [];
       donationData[sheetName] = visible.map((row) => {
         const cleanRow = {};
         for (const key in row) {
@@ -245,17 +257,22 @@ const FilterPage = ({ parsedData }) => {
       submissionId,
       timestamp: new Date().toISOString(),
       platform: platformId,
+      // The study configuration this was collected under (absent outside a study).
+      ...(study ? { studyId: study.studyId } : {}),
       // Optional study name / ethics code from the page URL (null when none was given).
-      studyInfo: getStudyInfo(),
+      studyInfo: study ? null : getStudyInfo(),
       data: donationData,
       deletedRowCounts: finalDeletedCounts,
-      parsingErrors: parsingErrors,
+      // A study donation carries no free text, so the parsers' messages stay in the browser.
+      parsingErrors: study ? { sheetsNotFound: [], tablesNotParsed: [] } : parsingErrors,
       // Rows removed automatically for being outside the study window (null when no window applies).
-      windowFilter: parserMetadata?.window || null,
+      windowFilter: guarded
+        ? { months: guarded.window.months, from: guarded.window.from, to: guarded.window.to }
+        : parserMetadata?.window || null,
       appliedFilters: {
         startDate: startDate || null,
         endDate: endDate || null,
-        excludedApps: excludedApps,
+        excludedApps: study ? [] : excludedApps,
       },
       metadata: {
         totalTables: Object.keys(donationData).length,
@@ -291,6 +308,10 @@ const FilterPage = ({ parsedData }) => {
   const handleProceed = async () => {
     if (submitting) return;
     const { donationPackage, submissionId } = buildDonationPackage();
+    if (study && donationPackage.metadata.totalRemainingRows === 0) {
+      setSubmitError('There are no sleep records left to donate, so nothing was sent.');
+      return;
+    }
 
     // When a Turnstile site key is configured, submit to the server. The server
     // re-verifies the token, so a bot POSTing directly is rejected there.
@@ -308,6 +329,7 @@ const FilterPage = ({ parsedData }) => {
           donationPackage,
           submitUrl,
           encryptInBrowser: Boolean(config?.general?.encryptInBrowser),
+          studyId: study?.studyId,
         });
       } catch (e) {
         setSubmitError('Your donation could not be encrypted in your browser, so nothing was sent. Please try again, or contact the researchers.');
@@ -422,6 +444,12 @@ const FilterPage = ({ parsedData }) => {
         </div>
         <div className="card-body">
           <p>{config.page.filter.intro}</p>
+          {study && parserMetadata?.studyWindow && (
+            <div className="alert alert-info" role="status" data-testid="study-window-notice">
+              {(config.page.filter.studyWindowNotice || 'Only records starting on or after {from} are included.')
+                .replace('{from}', parserMetadata.studyWindow.from)}
+            </div>
+          )}
           {parserMetadata?.window?.totalDropped > 0 && (
             <div className="alert alert-info" role="status">
               {(config.page.filter.windowNotice

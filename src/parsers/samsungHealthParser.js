@@ -40,7 +40,7 @@ import { parseIso, parseOffset } from './fitbitTime';
 const COMBINED_DEVICE = 'VfS0qUERdZ';
 
 // Samsung HealthConstants.SleepStage
-const STAGES = { 40001: 'awake', 40002: 'light', 40003: 'deep', 40004: 'rem' };
+export const STAGES = { 40001: 'awake', 40002: 'light', 40003: 'deep', 40004: 'rem' };
 
 // Samsung HealthConstants.Exercise EXERCISE_TYPE (common codes).
 const EXERCISE_TYPES = {
@@ -68,7 +68,7 @@ const EXERCISE_TYPES = {
   16006: 'Ice hockey', 16007: 'Snowboarding', 16008: 'Alpine skiing', 16009: 'Snowshoeing',
 };
 
-const TYPES = {
+export const TYPES = {
   daySummary: 'com.samsung.shealth.tracker.pedometer_day_summary',
   stepTrend: 'com.samsung.shealth.step_daily_trend',
   activity: 'com.samsung.shealth.activity.day_summary',
@@ -86,7 +86,7 @@ const TYPES = {
 const num = (v) => (v === '' || v === null || v === undefined ? NaN : Number(v));
 
 /** Look a column up by bare name, tolerating Samsung's namespace prefixes. */
-const makeGetter = (header) => {
+export const makeGetter = (header) => {
   const cache = new Map();
   return (rec, name) => {
     let key = cache.get(name);
@@ -105,8 +105,20 @@ export const parseDayTime = (v) => {
   return /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : '';
 };
 
+/**
+ * CSV layout of one file: a metadata line "<type>,<n1>,<n2>" (users sometimes strip it), and
+ * Excel re-saves with ';' as the delimiter.
+ */
+export const detectCsvLayout = (line1, line2) => {
+  const first = line1.split(/[;,]/);
+  const skipLines = first[0].startsWith('com.samsung') && first.length <= 3 ? 1 : 0;
+  const header = skipLines ? line2 : line1;
+  const semis = (header.match(/;/g) || []).length;
+  return { skipLines, delimiter: semis > (header.match(/,/g) || []).length ? ';' : ',' };
+};
+
 /** UTC start string + "UTC+0200" → {ms, offset}. */
-const instant = (get, rec, field = 'start_time') => {
+export const instant = (get, rec, field = 'start_time') => {
   const ms = parseIso(get(rec, field));
   const off = parseOffset(get(rec, 'time_offset'));
   return { ms, offset: Number.isFinite(off) ? off : 0 };
@@ -160,17 +172,7 @@ export default async function parseSamsungHealthFile(file, onProgress) {
         const csv = createCsvRecordStream((rec, header) => {
           if (!get) get = makeGetter(header);
           onRec(rec, get);
-        }, {
-          // Metadata line "<type>,<n1>,<n2>" (users sometimes strip it), and
-          // Excel re-saves with ';' as the delimiter.
-          detect: (line1, line2) => {
-            const first = line1.split(/[;,]/);
-            const skipLines = first[0].startsWith('com.samsung') && first.length <= 3 ? 1 : 0;
-            const header = skipLines ? line2 : line1;
-            const semis = (header.match(/;/g) || []).length;
-            return { skipLines, delimiter: semis > (header.match(/,/g) || []).length ? ';' : ',' };
-          },
-        });
+        }, { detect: detectCsvLayout });
         // Streamed: multi-year heart-rate CSVs can exceed the maximum string length.
         // eslint-disable-next-line no-await-in-loop
         await zip.streamText(e, (t) => csv.push(t), (f) => {

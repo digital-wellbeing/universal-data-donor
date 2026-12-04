@@ -39,9 +39,9 @@ import {
  * @param {(fraction: number) => void} [onProgress]
  */
 
-const FOLDER_HINT = /(?:^|\/)(?:Global Export Data|Physical Activity(?:_GoogleData)?|Health Fitness Data_GoogleData|Sleep|Sleep Score|Heart Rate Variability|Oxygen Saturation \(SpO2\))\//i;
+export const FOLDER_HINT =/(?:^|\/)(?:Global Export Data|Physical Activity(?:_GoogleData)?|Health Fitness Data_GoogleData|Sleep|Sleep Score|Heart Rate Variability|Oxygen Saturation \(SpO2\))\//i;
 
-const JSON_FILES = {
+export const JSON_FILES = {
   steps: /^steps-\d{4}-\d{2}-\d{2}\.json$/i,
   distance: /^distance-\d{4}-\d{2}-\d{2}\.json$/i,
   calories: /^calories-\d{4}-\d{2}-\d{2}\.json$/i,
@@ -56,7 +56,7 @@ const JSON_FILES = {
 };
 
 const dated = (name) => new RegExp(`^${name}(?:_(?:\\d{4}-\\d{2}-\\d{2}|all))?\\.csv$`, 'i');
-const CSV_FILES = {
+export const CSV_FILES = {
   steps: dated('steps'),
   distance: dated('distance'),
   calories: dated('calories'),

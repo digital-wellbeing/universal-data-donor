@@ -27,13 +27,16 @@ from storage import (
 )
 
 COLUMNS = ("submission_id", "platform", "received_at", "ip_hash", "user_agent",
-           "total_tables", "total_rows", "payload")
+           "total_tables", "total_rows", "study_id", "payload")  # payload stays last
 
 
 def read_source(path):
     conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
     try:
-        return conn.execute(f"SELECT {', '.join(COLUMNS)} FROM donations ORDER BY id").fetchall()
+        present = {row[1] for row in conn.execute("PRAGMA table_info(donations)")}
+        # A file written before study links existed has no study_id column.
+        wanted = [c if c != "study_id" or c in present else "NULL AS study_id" for c in COLUMNS]
+        return conn.execute(f"SELECT {', '.join(wanted)} FROM donations ORDER BY id").fetchall()
     finally:
         conn.close()
 
