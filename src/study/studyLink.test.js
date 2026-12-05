@@ -125,6 +125,23 @@ describe('the study guard', () => {
 });
 
 describe('study configurations', () => {
+  const platformJson = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../public/config/platforms/${name}.json`), 'utf8'));
+  const consentText = (platform) => JSON.stringify(mergeStudyConfig(platformJson(platform), wisp(), platform).page.consent.sections);
+
+  test('wording about one service shows only on the link for that service', () => {
+    expect(consentText('garmin')).toContain('Garmin emails a download link');
+    ['applehealth', 'samsunghealth', 'fitbit'].forEach((platform) => {
+      expect(consentText(platform)).not.toContain('Garmin');
+      expect(consentText(platform)).toContain('Please donate within 3 days of your final session.');
+    });
+  });
+
+  test('platform paragraphs for a section that does not exist are refused', () => {
+    const study = wisp();
+    study.platforms.garmin.page.consent.sectionParagraphs = { nowhere: ['text'] };
+    expect(() => mergeStudyConfig(platformJson('garmin'), study, 'garmin')).toThrow('no consent section nowhere');
+  });
+
   test('WISP offers the four platforms, each with a sleep-only parser and a one-month window', async () => {
     const study = await loadStudyConfig('wisp', publicFetch);
     expect(Object.keys(study.platforms).sort()).toEqual(['applehealth', 'fitbit', 'garmin', 'samsunghealth']);
@@ -146,13 +163,13 @@ describe('study configurations', () => {
     expect(Boolean((await loadStudyPlatformConfig(study, 'fitbit', publicFetch)).general.multipleFiles)).toBe(true);
   });
 
-  test('the wording states the decided deadlines and marks what is still open', () => {
+  test('the wording states the decided deadlines and has no unfilled fields', () => {
     const text = JSON.stringify(wisp());
     ['within 3 days of your final session', 'up to 4 weeks after your final session', 'the month before the day you donate',
       'raw sleep records you donate are never shared', 'Zenodo',
-      '[TO BE COMPLETED: ethics reference]', '[TO BE COMPLETED: collaborating institutions]',
-      '[TO BE COMPLETED: deletion from the study server]', '[TO BE COMPLETED: retention period]',
+      'awaiting review', 'within 4 weeks after data collection ends', 'at least 10 years from the end of the project',
     ].forEach((phrase) => expect(text).toContain(phrase));
+    expect(text).not.toContain('TO BE COMPLETED');
     expect(text).not.toMatch(/preregist|6 months|six months/i);
   });
 
