@@ -22,7 +22,7 @@
     "consent": {
       "title": "Word pair memory study: donating your sleep data (optional)",
       "ethics": "Ethical approval: this study is awaiting review by the University of Surrey's ethics committee. Its approval reference will be shown here once approval is granted. University of Surrey reference: [TO BE COMPLETED: ethics reference].",
-      "intro": "This page is for the optional sleep-data donation in the study \"Within-person Improved Sleep-dependent Paired-associates (WISP)\", shown to you as the Word pair memory study. You can take part in the study without donating, and you do not need to buy or borrow a device. If you donate, you receive 2 extra SONA credits.",
+      "intro": "This page is for the optional sleep-data donation in the study \"Word pair memory study: remembering and forgetting in daily life\" (WISP). You can take part in the study without donating, and you do not need to buy or borrow a device. If you donate, you receive 2 extra SONA credits.",
       "process": "First download your data with your service's own tool, then open the file on this page. The file you download contains much more than sleep. This page reads it in your own browser and picks out only your sleep records; your activity, exercise, location and account details are not taken. It only takes records from the month before the day you donate, and nothing older. You can look at every row and delete any before you decide whether to donate. Your records are sent only if you click \"Yes, donate\".",
       "sections": [
         {
