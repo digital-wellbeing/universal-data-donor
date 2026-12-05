@@ -37,6 +37,9 @@ CREATE TABLE IF NOT EXISTS datadonation_donations (
 -- storage_unavailable; ordinary donations are unaffected.
 --
 --   ALTER TABLE datadonation_donations ADD COLUMN study_id VARCHAR(32) NULL;
+--
+-- TODO(WISP): not yet run on the live database (checked 2026-12-04). Running it switches WISP
+-- donations on, so do it once ethics approval is in place and wisp.json has no placeholders.
 
 CREATE TABLE IF NOT EXISTS datadonation_payload_chunks (
   donation_id BIGINT UNSIGNED NOT NULL,

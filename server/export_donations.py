@@ -12,6 +12,9 @@ In the running container:
     docker exec datadonation-api python export_donations.py --study wisp > wisp-index.csv
 """
 
+# TODO(WISP): settle how this index is matched to the submission IDs entered on the WISP study
+# page, who does it and how often, and how the 2 extra SONA credits are then given.
+
 import argparse
 import contextlib
 import csv

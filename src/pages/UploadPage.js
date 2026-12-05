@@ -126,9 +126,9 @@ const UploadPage = ({ setParsedData }) => {
           }
           
           processedData[cleanSheetName] = processedSheetData;
-          // The table shows nothing ticked on arrival. A study starts that way too, so that
-          // "Delete selected rows" only appears for rows the participant has ticked.
-          initialSelection[cleanSheetName] = config.study ? [] : processedSheetData.map(row => row.id);
+          // The table shows nothing ticked on arrival, so nothing starts selected: "Delete
+          // selected rows" must only ever act on rows the participant has ticked.
+          initialSelection[cleanSheetName] = [];
         }
         
         // Set the parsed data with initial selection and parsing errors

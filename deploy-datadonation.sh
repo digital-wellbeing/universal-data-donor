@@ -67,6 +67,9 @@ fi
 
 echo "=== [2/4] Building + starting containers ==="
 cd "$APP_DIR"
+# TODO(ops): the host disk fills up with build cache and old runner files, and the API reports
+# storage_low below MIN_FREE_BYTES (2 GB). Cleaned from 87% to 72% full on 2026-12-04. Schedule
+# `docker builder prune`, and with root rights cap the journal and clear the apt cache.
 # Build first so the old API keeps serving while images compile.
 docker compose build
 # The pre-container layout ran the API from a different compose project under

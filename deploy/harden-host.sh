@@ -25,6 +25,10 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 ENV_FILE="$APP_DIR/server/datadonation-api.env"
 CSP="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
+# TODO(WISP): the backup below and --delete-donation only handle SQLite, but the live server uses
+# MySQL. Before WISP donations open, write down how a withdrawal is deleted there (an administrator
+# DELETE by submission_id; the chunks cascade), how a donation is found if the participant never
+# entered the ID on the study page, and how long database backups keep a deleted donation.
 echo "=== [1/5] Backing up donations DB ==="
 install -d -m 0700 -o root -g root "$BACKUP_DIR"
 if [ -f "$DATA_DIR/donations.sqlite" ]; then

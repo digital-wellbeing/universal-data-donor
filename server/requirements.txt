@@ -2,4 +2,6 @@ flask==3.0.3
 gunicorn==22.0.0
 pynacl==1.5.0
 pymysql==1.1.1
+# TODO(deps): cryptography 43.0.3 has known advisories (pip-audit, 2026-12-04): upgrade, then rerun
+# the server tests, including the MySQL ones.
 cryptography==43.0.3
