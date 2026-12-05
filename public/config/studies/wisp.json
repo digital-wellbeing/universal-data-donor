@@ -44,10 +44,11 @@
           ]
         },
         {
+          "id": "credits",
           "title": "Linking your donation and your credits",
           "paragraphs": [
             "This page does not ask for your name, email address or participant ID. After you donate you see a random submission ID. Enter it on the WISP study page so that we can link the donation to your study ID and give you the extra credits.",
-            "Please donate within 3 days of your final session. If you use Garmin, request your file as soon as you finish that session: Garmin emails a download link, usually within 48 hours, but it can take up to 30 days."
+            "Please donate within 3 days of your final session."
           ]
         },
         {
@@ -171,6 +172,11 @@
       },
       "page": {
         "consent": {
+          "sectionParagraphs": {
+            "credits": [
+              "Request your file as soon as you finish your final session: Garmin emails a download link, usually within 48 hours, but it can take up to 30 days."
+            ]
+          },
           "dataScope": {
             "title": "What is taken from your file",
             "services": [

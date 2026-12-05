@@ -95,6 +95,26 @@ export const loadStudyConfig = async (studyId, fetchImpl = fetch) => {
 };
 
 /**
+ * A platform's own paragraphs (`sectionParagraphs`, keyed by section id) go at the end of that
+ * section, so wording about one service shows only to people whose link names it. An id that no
+ * section has is an error: the wording would otherwise disappear unnoticed.
+ */
+const addPlatformParagraphs = ({ sectionParagraphs = {}, ...consent }) => {
+  const sections = consent.sections || [];
+  Object.entries(sectionParagraphs).forEach(([id, paragraphs]) => {
+    requireThat(sections.some((section) => section.id === id), `no consent section ${id}`);
+    requireThat(Array.isArray(paragraphs) && paragraphs.every(isText), `bad paragraphs for section ${id}`);
+  });
+  if (Object.keys(sectionParagraphs).length === 0) return consent;
+  return {
+    ...consent,
+    sections: sections.map((section) => (sectionParagraphs[section.id]
+      ? { ...section, paragraphs: [...(section.paragraphs || []), ...sectionParagraphs[section.id]] }
+      : section)),
+  };
+};
+
+/**
  * The app configuration for one platform of a study. The consent wording replaces the platform's
  * entirely (nothing of its wording may leak into the study); other wording is overridden key by key.
  */
@@ -119,7 +139,7 @@ export const mergeStudyConfig = (base, study, platform) => {
     ...base,
     general,
     page: {
-      consent: { ...study.page.consent, ...overrides.consent },
+      consent: addPlatformParagraphs({ ...study.page.consent, ...overrides.consent }),
       upload: layer('upload'),
       filter: layer('filter'),
       thankyou: layer('thankyou'),

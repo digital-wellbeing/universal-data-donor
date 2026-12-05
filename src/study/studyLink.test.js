@@ -125,6 +125,23 @@ describe('the study guard', () => {
 });
 
 describe('study configurations', () => {
+  const platformJson = (name) => JSON.parse(fs.readFileSync(path.join(__dirname, `../../public/config/platforms/${name}.json`), 'utf8'));
+  const consentText = (platform) => JSON.stringify(mergeStudyConfig(platformJson(platform), wisp(), platform).page.consent.sections);
+
+  test('wording about one service shows only on the link for that service', () => {
+    expect(consentText('garmin')).toContain('Garmin emails a download link');
+    ['applehealth', 'samsunghealth', 'fitbit'].forEach((platform) => {
+      expect(consentText(platform)).not.toContain('Garmin');
+      expect(consentText(platform)).toContain('Please donate within 3 days of your final session.');
+    });
+  });
+
+  test('platform paragraphs for a section that does not exist are refused', () => {
+    const study = wisp();
+    study.platforms.garmin.page.consent.sectionParagraphs = { nowhere: ['text'] };
+    expect(() => mergeStudyConfig(platformJson('garmin'), study, 'garmin')).toThrow('no consent section nowhere');
+  });
+
   test('WISP offers the four platforms, each with a sleep-only parser and a one-month window', async () => {
     const study = await loadStudyConfig('wisp', publicFetch);
     expect(Object.keys(study.platforms).sort()).toEqual(['applehealth', 'fitbit', 'garmin', 'samsunghealth']);
