@@ -8,6 +8,9 @@
  * taken in the browser's time zone. A record also needs a calendar date inside the window, and
  * one without a start time is dropped.
  */
+// TODO(WISP): naps are not extracted from Garmin exports. Also, Garmin can take up to 30 days to
+// send a file, against a donation deadline of 3 days after the final session: decide how late
+// Garmin files are handled.
 import { openZip } from '../../utils/zipReader';
 import { fmtNum, formatDuration, formatLocal } from '../../utils/wearableFormat';
 import { SLEEP_RE, parseGmtTimestamp } from '../garminParser';

@@ -9,6 +9,14 @@
  * name a parser, so it can never select one that extracts more than its profile.
  */
 
+// TODO(WISP): before the WISP link goes to participants:
+//   - fill the four [TO BE COMPLETED] placeholders in public/config/studies/wisp.json (they show on
+//     the live page): ethics reference, collaborating institutions, deletion from the study server,
+//     retention period;
+//   - get ethics approval and update the "awaiting review" sentence in that file;
+//   - add the study_id column to the live database (see server/mysql_schema.sql);
+//   - test each platform below with a real export on a real phone, after agreeing how the test
+//     donations are deleted; only then list it in WISP_DONATION_PLATFORMS in the WISP study app.
 export const PROFILES = {
   'sleep-only': {
     tables: ['Sleep'],
