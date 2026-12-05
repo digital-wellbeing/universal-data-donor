@@ -163,13 +163,13 @@ describe('study configurations', () => {
     expect(Boolean((await loadStudyPlatformConfig(study, 'fitbit', publicFetch)).general.multipleFiles)).toBe(true);
   });
 
-  test('the wording states the decided deadlines and marks what is still open', () => {
+  test('the wording states the decided deadlines and has no unfilled fields', () => {
     const text = JSON.stringify(wisp());
     ['within 3 days of your final session', 'up to 4 weeks after your final session', 'the month before the day you donate',
       'raw sleep records you donate are never shared', 'Zenodo',
-      '[TO BE COMPLETED: ethics reference]', '[TO BE COMPLETED: collaborating institutions]',
-      '[TO BE COMPLETED: deletion from the study server]', '[TO BE COMPLETED: retention period]',
+      'awaiting review', 'within 4 weeks after data collection ends', 'at least 10 years from the end of the project',
     ].forEach((phrase) => expect(text).toContain(phrase));
+    expect(text).not.toContain('TO BE COMPLETED');
     expect(text).not.toMatch(/preregist|6 months|six months/i);
   });
 

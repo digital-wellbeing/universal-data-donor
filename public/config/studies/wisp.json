@@ -21,14 +21,14 @@
   "page": {
     "consent": {
       "title": "Word pair memory study: donating your sleep data (optional)",
-      "ethics": "Ethical approval: this study is awaiting review by the University of Surrey's ethics committee. Its approval reference will be shown here once approval is granted. University of Surrey reference: [TO BE COMPLETED: ethics reference].",
+      "ethics": "Ethical approval: this study is awaiting review by the University of Surrey's ethics committee. Its approval reference will be shown here once approval is granted.",
       "intro": "This page is for the optional sleep-data donation in the study \"Word pair memory study: remembering and forgetting in daily life\" (WISP). You have already completed the study. Donating is optional, and you do not need to buy or borrow a device. If you donate, you receive 2 extra SONA credits.",
       "process": "First download your data with your service's own tool, then open the file on this page. The file you download likely contains much more than sleep. This page reads it in your own browser and picks out only your sleep records; your activity, exercise, location and account details are not taken. It only takes records from the month before the day you donate, and nothing older. You can look at every row and delete any before you decide whether to donate. Your records are sent only if you click \"Yes, donate\".",
       "sections": [
         {
           "title": "Who is running this study",
           "paragraphs": [
-            "This study is the responsibility of Dr Tamas Foldes (Research Fellow, Principal Investigator) at the University of Surrey and also involves collaborators at [TO BE COMPLETED: collaborating institutions]. The University of Surrey is the data controller, which means it is responsible for your data.",
+            "This study is the responsibility of Dr Tamas Foldes (Research Fellow, Principal Investigator) at the University of Surrey. The University of Surrey is the data controller, which means it is responsible for your data.",
             "Contact: Dr Tamas Foldes, Surrey Sleep Research Centre, Clinical Research Building, Egerton Road, Guildford, Surrey, GU2 7XP. Email t.foldes@surrey.ac.uk, phone +44 1483 686482."
           ]
         },
@@ -56,8 +56,8 @@
           "paragraphs": [
             "What you donate is encrypted when it reaches the University server (iemabot.surrey.ac.uk), and only the research team can read it. Research data are exported to University of Surrey research storage (a dedicated file storage folder called WISP).",
             "Before your donation is sent, Cloudflare, a security service, checks that you are a person and not an automated program. Cloudflare receives your IP address for this check.",
-            "When your data are deleted from the study server: [TO BE COMPLETED: deletion from the study server].",
-            "How long research data and consent records are kept: [TO BE COMPLETED: retention period]."
+            "When your data are deleted from the study server: within 4 weeks after data collection ends, once they have been copied to University research storage; the database's automatic backups keep a copy until they expire.",
+            "How long research data and consent records are kept: at least 10 years from the end of the project, after which they are securely destroyed."
           ]
         },
         {
